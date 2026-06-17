@@ -1,20 +1,17 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import { Navbar } from "@/components/layout/navbar";
 import "./globals.css";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://footballverse.app"),
   title: {
-    default: "FootballVerse - Live Football Scores, Stats, Transfers and Predictions",
+    default: "FootballVerse - Live Football Scores, Standings and Stats",
     template: "%s | FootballVerse"
   },
-  description: "A premium football information platform for live scores, standings, players, transfers, odds, predictions and analytics.",
+  description: "A premium football information platform for football-data.org scores, standings, teams, players and analytics.",
   openGraph: {
     title: "FootballVerse",
-    description: "Live football scores, elite analytics, transfers, injuries and match intelligence.",
+    description: "Live football scores, standings, teams, players and match intelligence.",
     type: "website",
     images: ["/images/stadium-hero.png"]
   },
@@ -27,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en">
       <body className="font-sans antialiased">
         <Navbar />
         {children}

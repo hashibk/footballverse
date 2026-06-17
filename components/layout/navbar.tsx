@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Activity, BarChart3, CalendarDays, Home, Moon, Search, Shield, Trophy, UserRound } from "lucide-react";
+import { Activity, BarChart3, CalendarDays, Home, Moon, Search, Trophy, UserRound } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 
@@ -9,10 +9,9 @@ const links = [
   { href: "/", label: "Home" },
   { href: "/live", label: "Live" },
   { href: "/fixtures", label: "Fixtures" },
-  { href: "/leagues/39", label: "Leagues" },
-  { href: "/teams/33", label: "Teams" },
-  { href: "/players/1", label: "Players" },
-  { href: "/transfers", label: "Transfers" },
+  { href: "/leagues", label: "Leagues" },
+  { href: "/teams", label: "Teams" },
+  { href: "/players", label: "Players" },
   { href: "/statistics", label: "Stats" }
 ];
 

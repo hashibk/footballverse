@@ -2,25 +2,28 @@ import type { Metadata } from "next";
 import { PageShell } from "@/components/layout/page-shell";
 import { MatchCard } from "@/components/cards/match-card";
 import { GlassCard } from "@/components/ui/glass-card";
-import { fixtures } from "@/lib/mock-data";
+import { EmptyApiState } from "@/components/ui/api-state";
+import { getLiveMatches } from "@/lib/football-data-adapter";
 
 export const metadata: Metadata = { title: "Live Matches" };
 export const revalidate = 45;
+export const dynamic = "force-dynamic";
 
-export default function LivePage() {
-  const live = fixtures.filter((match) => match.status === "LIVE");
-
+export default async function LivePage() {
+  const live = await getLiveMatches();
   return (
     <PageShell title="Live Match Center" kicker="30-60 second cache">
       <div className="grid gap-5 lg:grid-cols-[1fr_.72fr]">
-        <div className="grid gap-4">{live.map((match) => <MatchCard key={match.id} match={match} />)}</div>
+        <div className="grid gap-4">
+          {live.length ? (
+            live.map((match) => <MatchCard key={match.id} match={match} />)
+          ) : (
+            <EmptyApiState title="No live matches right now" message="The page is querying football-data.org with status=IN_PLAY and no local matches are being injected." />
+          )}
+        </div>
         <GlassCard className="p-5">
           <h2 className="text-2xl font-black text-white">Timeline</h2>
-          {["12' Goal: Bruno Fernandes", "27' Yellow card: Konate", "45+2' VAR check complete", "67' Goal: Mohamed Salah"].map((event) => (
-            <div key={event} className="mt-4 border-l border-electric/35 pl-4 text-sm font-bold text-white/72">
-              {event}
-            </div>
-          ))}
+          <p className="mt-4 text-sm leading-6 text-white/58">Live events appear here only when the active provider returns in-play match detail.</p>
         </GlassCard>
       </div>
     </PageShell>

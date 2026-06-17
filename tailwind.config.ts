@@ -22,7 +22,7 @@ const config: Config = {
         danger: "#FF4D4F"
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"]
+        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"]
       },
       boxShadow: {
         glow: "0 0 38px rgba(0, 255, 136, 0.24)",

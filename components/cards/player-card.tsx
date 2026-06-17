@@ -8,7 +8,13 @@ export function PlayerCard({ player }: { player: PlayerSummary }) {
     <Link href={`/players/${player.id}`} className="group block">
       <GlassCard className="overflow-hidden">
         <div className="bg-gradient-to-br from-white/10 to-transparent p-5">
-          <Image src={player.photo} alt="" width={140} height={140} className="mx-auto h-32 w-32 rounded-full border border-white/10 object-cover" />
+          {player.photo ? (
+            <Image src={player.photo} alt="" width={140} height={140} className="mx-auto h-32 w-32 rounded-full border border-white/10 object-cover" />
+          ) : (
+            <div className="mx-auto grid h-32 w-32 place-items-center rounded-full border border-white/10 bg-white/8 text-3xl font-black text-electric">
+              {player.name.slice(0, 2).toUpperCase()}
+            </div>
+          )}
         </div>
         <div className="p-5">
           <h3 className="text-lg font-black text-white">{player.name}</h3>

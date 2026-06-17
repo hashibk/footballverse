@@ -8,11 +8,12 @@ import { LeagueCard } from "@/components/cards/league-card";
 import { PlayerCard } from "@/components/cards/player-card";
 import { TeamCard } from "@/components/cards/team-card";
 import { StatsCard } from "@/components/cards/stats-card";
-import { InjuryCard, PredictionCard, TransferCard } from "@/components/cards/info-cards";
 import { AnalyticsChart } from "@/components/sections/analytics-chart";
-import { chartData, fixtures, injuries, leagues, players, predictions, teams, transfers } from "@/lib/mock-data";
+import { EmptyApiState } from "@/components/ui/api-state";
+import { getCompetitionMatches, getCompetitionScorers, getCompetitionTeams, getCompetitions, getDefaultCompetition, getCompetitionStandings } from "@/lib/football-data-adapter";
 
 export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -26,7 +27,16 @@ const jsonLd = {
   }
 };
 
-export default function Home() {
+export default async function Home() {
+  const [fixtures, leagues, teams, players, standings] = await Promise.all([
+    getCompetitionMatches(getDefaultCompetition(), undefined, 6),
+    getCompetitions(),
+    getCompetitionTeams(),
+    getCompetitionScorers(),
+    getCompetitionStandings()
+  ]);
+  const chartData = players.slice(0, 6).map((player) => ({ name: player.name.split(" ").at(-1) ?? player.name, value: player.goals }));
+
   return (
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -41,7 +51,7 @@ export default function Home() {
             </div>
             <h1 className="text-5xl font-black leading-[0.95] text-white sm:text-7xl lg:text-8xl">FootballVerse</h1>
             <p className="mt-6 max-w-2xl text-lg font-medium leading-8 text-white/72">
-              Elite live scores, fixtures, standings, player analytics, transfers, injuries, odds and predictions powered by API-Football.
+              Elite live scores, fixtures, standings, teams and scorer analytics wired directly to football-data.org.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild>
@@ -52,13 +62,13 @@ export default function Home() {
               </Button>
             </div>
             <div className="mt-10 grid max-w-2xl grid-cols-3 gap-3">
-              <StatsCard label="Live matches" value="128" delta="+14%" />
-              <StatsCard label="Tracked clubs" value="1.2k" delta="+8%" />
-              <StatsCard label="Daily API saves" value="91%" delta="Redis" />
+              <StatsCard label="Competitions" value={String(leagues.length)} delta="API" />
+              <StatsCard label="Tracked clubs" value={String(teams.length)} delta={getDefaultCompetition()} />
+              <StatsCard label="Table rows" value={String(standings.length)} delta="Live key" />
             </div>
           </div>
           <div className="space-y-4 lg:justify-self-end">
-            <MatchCard match={fixtures[0]} />
+            {fixtures[0] ? <MatchCard match={fixtures[0]} /> : <EmptyApiState title="No fixture returned" message="The homepage is waiting on football-data.org match data for the active competition." />}
             <GlassCard className="p-5">
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-black text-white">Control Room</h2>
@@ -75,26 +85,23 @@ export default function Home() {
       </section>
 
       <Section title="Trending Matches" href="/fixtures">
-        <div className="grid gap-4 lg:grid-cols-3">{fixtures.map((match) => <MatchCard key={match.id} match={match} />)}</div>
+        {fixtures.length ? (
+          <div className="grid gap-4 lg:grid-cols-3">{fixtures.map((match) => <MatchCard key={match.id} match={match} />)}</div>
+        ) : (
+          <EmptyApiState title="No matches returned" message="football-data.org returned no matches for the active competition and season." />
+        )}
       </Section>
-      <Section title="Featured Leagues" href="/leagues/39">
+      <Section title="Featured Leagues" href="/leagues">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{leagues.map((league) => <LeagueCard key={league.id} league={league} />)}</div>
       </Section>
-      <Section title="Top Teams" href="/teams/33">
+      <Section title="Top Teams" href="/teams">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">{teams.map((team) => <TeamCard key={team.id} team={team} />)}</div>
       </Section>
-      <Section title="Top Players" href="/players/1">
+      <Section title="Top Players" href="/players">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{players.map((player) => <PlayerCard key={player.id} player={player} />)}</div>
       </Section>
-      <Section title="Transfer Rumors, Injuries and Predictions" href="/predictions">
-        <div className="grid gap-4 lg:grid-cols-3">
-          <TransferCard transfer={transfers[0]} />
-          <InjuryCard injury={injuries[0]} />
-          <PredictionCard prediction={predictions[0]} />
-        </div>
-      </Section>
       <Section title="Stats Center" href="/statistics">
-        <AnalyticsChart data={chartData} />
+        {chartData.length ? <AnalyticsChart data={chartData} /> : <EmptyApiState title="No scorer metrics returned" message="The chart appears when football-data.org returns scorer data for the active competition." />}
       </Section>
     </main>
   );

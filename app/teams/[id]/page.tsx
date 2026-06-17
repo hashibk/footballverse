@@ -1,33 +1,42 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Activity, Shield } from "lucide-react";
+import { Shield } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
 import { GlassCard } from "@/components/ui/glass-card";
 import { MatchCard } from "@/components/cards/match-card";
-import { AnalyticsChart, CompactBars } from "@/components/sections/analytics-chart";
-import { chartData, fixtures, teams, transfers, injuries } from "@/lib/mock-data";
-import { InjuryCard, TransferCard } from "@/components/cards/info-cards";
+import { EmptyApiState } from "@/components/ui/api-state";
+import { getCompetitionMatches, getCompetitionTeams } from "@/lib/football-data-adapter";
 
 export const metadata: Metadata = { title: "Team Details" };
 export const revalidate = 86400;
+export const dynamic = "force-dynamic";
 
 export default async function TeamPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const team = teams.find((item) => String(item.id) === id) ?? teams[0];
+  const teams = await getCompetitionTeams();
+  const team = teams.find((item) => String(item.id) === id);
+  const fixtures = (await getCompetitionMatches()).filter((match) => String(match.home.id) === id || String(match.away.id) === id);
 
   return (
-    <PageShell title={team.name} kicker={`${team.country} club profile`}>
-      <div className="grid gap-5 lg:grid-cols-[.45fr_1fr]">
-        <GlassCard className="p-6">
-          <Image src={team.logo} alt="" width={120} height={120} className="h-28 w-28 object-contain" />
-          <p className="mt-5 flex items-center gap-2 text-sm font-bold text-white/65"><Shield size={17} /> Stadium: Elite Arena</p>
-          <p className="mt-2 flex items-center gap-2 text-sm font-bold text-white/65"><Activity size={17} /> Coach: First Team Manager</p>
-          <div className="mt-5 flex gap-2">{(team.form ?? "WDWLW").split("").map((item, index) => <span key={index} className="grid h-9 w-9 place-items-center rounded-md bg-electric/15 font-black text-electric">{item}</span>)}</div>
-        </GlassCard>
-        <AnalyticsChart data={chartData} />
+    <PageShell title={team?.name ?? "Team"} kicker={team ? `${team.country} club profile` : "football-data.org profile"}>
+      {team ? (
+        <div className="grid gap-5 lg:grid-cols-[.45fr_1fr]">
+          <GlassCard className="p-6">
+            {team.logo ? (
+              <Image src={team.logo} alt="" width={120} height={120} className="h-28 w-28 object-contain" />
+            ) : (
+              <div className="grid h-28 w-28 place-items-center rounded-md border border-white/10 bg-white/8 text-3xl font-black text-electric">{team.name.slice(0, 2).toUpperCase()}</div>
+            )}
+            <p className="mt-5 flex items-center gap-2 text-sm font-bold text-white/65"><Shield size={17} /> {team.country}</p>
+          </GlassCard>
+          <EmptyApiState title="Provider profile" message="This page only displays fields returned by football-data.org. Coach, injury, market and invented form data have been removed." />
+        </div>
+      ) : (
+        <EmptyApiState title="Team not found" message="The active football-data.org competition did not return a team matching this URL." />
+      )}
+      <div className="mt-6 grid gap-4 lg:grid-cols-3">
+        {fixtures.length ? fixtures.map((match) => <MatchCard key={match.id} match={match} />) : <EmptyApiState title="No team fixtures returned" message="No API matches in the active competition are linked to this team." />}
       </div>
-      <div className="mt-6 grid gap-4 lg:grid-cols-3">{fixtures.map((match) => <MatchCard key={match.id} match={match} />)}</div>
-      <div className="mt-6 grid gap-4 lg:grid-cols-3"><CompactBars data={chartData} />{transfers.slice(0, 1).map((item) => <TransferCard key={item.id} transfer={item} />)}{injuries.slice(0, 1).map((item) => <InjuryCard key={item.id} injury={item} />)}</div>
     </PageShell>
   );
 }

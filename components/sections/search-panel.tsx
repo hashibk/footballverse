@@ -5,16 +5,14 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { useFootballStore } from "@/hooks/use-football-store";
-import { leagues, players, teams } from "@/lib/mock-data";
 
-const index = [
-  ...players.map((item) => ({ label: item.name, type: "Player", href: `/players/${item.id}` })),
-  ...teams.map((item) => ({ label: item.name, type: "Team", href: `/teams/${item.id}` })),
-  ...leagues.map((item) => ({ label: item.name, type: "League", href: `/leagues/${item.id}` })),
-  ...Array.from(new Set(leagues.map((item) => item.country))).map((country) => ({ label: country, type: "Country", href: "/leagues" }))
-];
+type SearchItem = {
+  label: string;
+  type: string;
+  href: string;
+};
 
-export function SearchPanel() {
+export function SearchPanel({ index }: { index: SearchItem[] }) {
   const [query, setQuery] = useState("");
   const { recentSearches, addRecentSearch } = useFootballStore();
 

@@ -1,37 +1,58 @@
 import { NextResponse } from "next/server";
-import { apiFootball, cacheTtl } from "@/api/services/apiFootball";
+import {
+  footballData,
+  normalizeFootballDataResource,
+  ttlForFootballData,
+  type FootballDataParams
+} from "@/api/services/footballData";
 
 export const runtime = "nodejs";
 
-const allowed = new Set([
-  "leagues",
-  "countries",
-  "standings",
-  "fixtures",
-  "teams",
-  "players",
+const unsupportedResources = new Set([
   "transfers",
   "predictions",
   "odds",
   "injuries",
   "trophies",
-  "sidelined"
+  "sidelined",
+  "lineups",
+  "events",
+  "statistics",
+  "head-to-head"
 ]);
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const endpoint = searchParams.get("endpoint");
+  const requested = searchParams.get("resource") ?? searchParams.get("endpoint");
 
-  if (!endpoint || !allowed.has(endpoint)) {
-    return NextResponse.json({ error: "Unsupported API-Football endpoint" }, { status: 400 });
+  if (!requested) {
+    return NextResponse.json({ error: "Missing resource. Try resource=competitions or endpoint=fixtures." }, { status: 400 });
   }
 
-  const params: Record<string, string> = {};
+  if (unsupportedResources.has(requested)) {
+    return NextResponse.json(
+      {
+        error: `${requested} is not provided by football-data.org v4. Connect a provider that supports this resource before rendering it.`
+      },
+      { status: 501 }
+    );
+  }
+
+  const resource = normalizeFootballDataResource(requested);
+  if (!resource) {
+    return NextResponse.json({ error: "Unsupported football-data.org resource" }, { status: 400 });
+  }
+
+  const params: FootballDataParams = {};
   searchParams.forEach((value, key) => {
-    if (key !== "endpoint") params[key] = value;
+    if (key !== "endpoint" && key !== "resource") params[key] = value;
   });
 
-  const ttl = endpoint === "fixtures" && params.live ? cacheTtl.live : endpoint === "fixtures" ? cacheTtl.fixtures : endpoint === "standings" ? cacheTtl.standings : cacheTtl.static;
-  const data = await apiFootball(endpoint, params, { cacheTtl: ttl });
-  return NextResponse.json({ data, cachedFor: ttl });
+  if (requested === "live" || requested === "livescore" || params.live !== undefined) {
+    params.status = params.status ?? "IN_PLAY";
+  }
+
+  const ttl = ttlForFootballData(resource, params);
+  const data = await footballData(resource, params, { cacheTtl: ttl });
+  return NextResponse.json({ provider: "football-data.org", resource, data, cachedFor: ttl });
 }

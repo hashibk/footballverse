@@ -3,15 +3,16 @@ export type MatchStatus = "NS" | "LIVE" | "HT" | "FT" | "PST";
 export type TeamSummary = {
   id: number;
   name: string;
-  logo: string;
+  logo?: string | null;
   country: string;
   form?: string;
 };
 
 export type LeagueSummary = {
   id: number;
+  code?: string;
   name: string;
-  logo: string;
+  logo?: string | null;
   country: string;
   season: number;
   gradient: string;
@@ -20,7 +21,7 @@ export type LeagueSummary = {
 export type PlayerSummary = {
   id: number;
   name: string;
-  photo: string;
+  photo?: string | null;
   team: string;
   position: string;
   nationality: string;
@@ -50,33 +51,6 @@ export type FixtureSummary = {
     cardsHome: number;
     cardsAway: number;
   };
-};
-
-export type TransferSummary = {
-  id: number;
-  player: string;
-  from: string;
-  to: string;
-  date: string;
-  type: string;
-};
-
-export type InjurySummary = {
-  id: number;
-  player: string;
-  club: string;
-  injury: string;
-  expectedReturn: string;
-  position: string;
-};
-
-export type PredictionSummary = {
-  id: number;
-  fixture: string;
-  homeWin: number;
-  draw: number;
-  awayWin: number;
-  insight: string;
 };
 
 export type StandingRow = {

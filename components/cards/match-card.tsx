@@ -34,10 +34,16 @@ export function MatchCard({ match }: { match: FixtureSummary }) {
   );
 }
 
-function TeamBlock({ logo, name, align = "left" }: { logo: string; name: string; align?: "left" | "right" }) {
+function TeamBlock({ logo, name, align = "left" }: { logo?: string | null; name: string; align?: "left" | "right" }) {
   return (
     <div className={align === "right" ? "flex flex-col items-end gap-2 text-right" : "flex flex-col gap-2"}>
-      <Image src={logo} alt="" width={42} height={42} className="h-10 w-10 object-contain" />
+      {logo ? (
+        <Image src={logo} alt="" width={42} height={42} className="h-10 w-10 object-contain" />
+      ) : (
+        <div className="grid h-10 w-10 place-items-center rounded-md border border-white/10 bg-white/8 text-xs font-black text-electric">
+          {name.slice(0, 2).toUpperCase()}
+        </div>
+      )}
       <p className="line-clamp-2 min-h-10 text-sm font-black text-white">{name}</p>
     </div>
   );
